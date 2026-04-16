@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hammadde Besleme ve Stok Yönetimi</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #18212f;
+      --muted: #607086;
+      --line: #d9e1ec;
+      --primary: #1f6feb;
+      --primary-soft: #eaf2ff;
+      --success: #1a7f37;
+      --success-soft: #e9f8ee;
+      --warning: #9a6700;
+      --warning-soft: #fff6dd;
+      --danger: #cf222e;
+      --danger-soft: #fff1f3;
+      --shadow: 0 10px 25px rgba(16, 24, 40, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.15;
+    }
+
+    .title p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 780px;
+      line-height: 1.5;
+    }
+
+    .status-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #98a2b3;
+    }
+
+    .dot.online { background: var(--success); }
+    .dot.offline { background: var(--danger); }
+    .dot.saved { background: var(--primary); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .card p.sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .materials-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .material-box {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fcfdff;
+    }
+
+    .material-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .material-name {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .material-stock {
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .muted { color: var(--muted); }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field { display: grid; gap: 6px; }
+    .field label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input, select, textarea, button {
+      font: inherit;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea { min-height: 84px; resize: vertical; }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #eef2f7; color: var(--text); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: #d97706; color: #fff; }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .table-wrap { overflow: auto; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tag.issue { background: var(--warning-soft); color: var(--warning); }
+    .tag.return { background: var(--success-soft); color: var(--success); }
+    .tag.adjust { background: var(--primary-soft); color: var(--primary); }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .summary-box {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    }
+
+    .summary-box .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .summary-box .value {
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .recipe-row, .demand-row {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fbfdff;
+    }
+
+    .history-empty {
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      background: #fcfdff;
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1100px) {
+      .grid { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .app { padding: 14px; }
+      .materials-grid, .summary-grid { grid-template-columns: 1fr; }
+      .row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="title">
+        <h1>Hammadde Besleme ve Stok Yönetimi</h1>
+        <p>
+          Karton, selüloz, OPP ve etiket için tek depo mantığında çalışan; üretim ihtiyacını hesaplayan,
+          besleme yapan, stok düşen, fazla alınanları depoya iade eden ve işlemleri tarayıcıya otomatik kaydeden arayüz.
+        </p>
+      </div>
+      <div class="status-bar">
+        <div class="pill"><span id="onlineDot" class="dot"></span><span id="onlineText">Bağlantı kontrol ediliyor...</span></div>
+        <div class="pill"><span class="dot saved"></span><span id="saveText">Kaydedilmedi</span></div>
+        <div class="pill">Yerel kayıt: <strong id="storageMode">localStorage aktif</strong></div>
+      </div>
+    </div>
+
+    <div class="summary-grid" style="margin-bottom: 18px;">
+      <div class="summary-box">
+        <div class="label">Toplam stok kalemi</div>
+        <div class="value">7</div>
+      </div>
+      <div class="summary-box">
+        <div class="label">Toplam stok miktarı</div>
+        <div id="totalStock" class="value">0</div>
+      </div>
+      <div class="summary-box">
+        <div class="label">Bugün beslenen toplam</div>
+        <div id="todayIssued" class="value">0</div>
+      </div>
+      <div class="summary-box">
+        <div class="label">Bugün iade toplamı</div>
+        <div id="todayReturned" class="value">0</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="stack">
+        <div class="card">
+          <div class="section-title">
+            <div>
+              <h2>Depo Stokları</h2>
+              <p class="sub">Anlık mevcut stok. Öz Karton ve Has Karton ayrı tutulur. OPP ve etiketler de markaya göre ayrıdır. Besleme yapıldığında düşer, iade yapıldığında artar.</p>
+            </div>
+            <div class="actions">
+              <button class="btn-secondary" onclick="resetToDefaults(false)">Varsayılan yükle</button>
+              <button class="btn-danger" onclick="clearAllData()">Tüm veriyi sıfırla</button>
+            </div>
+          </div>
+          <div id="materialsGrid" class="materials-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2>Ürün Reçeteleri</h2>
+          <p class="sub">Her ürünün 1 adet üretimi için hangi marka karton, hangi OPP, hangi etiket ve ne kadar selüloz gerektiğini tanımla. Öz ve Has ayrı takip edilir; baskısı farklı olan malzeme karışmaz.</p>
+          <div id="recipesContainer" class="stack"></div>
+          <div class="actions" style="margin-top: 12px;">
+            <button class="btn-primary" onclick="addRecipe()">Yeni ürün reçetesi ekle</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Üretim İhtiyacı Hesapla</h2>
+          <p class="sub">Bugün hangi ürünlerden kaç adet üretileceğini gir. Sistem toplam hammadde ihtiyacını hesaplasın.</p>
+          <div id="demandsContainer" class="stack"></div>
+          <div class="actions" style="margin-top: 12px;">
+            <button class="btn-secondary" onclick="addDemandRow()">Üretim satırı ekle</button>
+            <button class="btn-primary" onclick="calculateDemand()">İhtiyacı hesapla</button>
+          </div>
+          <div class="footer-note">
+            Not: İstersen üretime teorik ihtiyaç kadar besleme yaparsın, istersen güvenlik için biraz fazla verirsin. Fazla verilenler daha sonra iade ekranından geri depoya alınır.
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <h2>Hesaplanan İhtiyaç ve Besleme</h2>
+          <p class="sub">Sistem marka bazlı üretim ihtiyacını çıkarır. Öz ve Has için karton, OPP ve etiket ayrı hesaplanır. Sen istersen bu miktarı aynen beslersin, istersen biraz fazla verirsin.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hammadde</th>
+                  <th>Teorik ihtiyaç</th>
+                  <th>Beslenecek miktar</th>
+                  <th>Stok durumu</th>
+                </tr>
+              </thead>
+              <tbody id="needTableBody"></tbody>
+            </table>
+          </div>
+          <div class="actions" style="margin-top: 14px;">
+            <button class="btn-warning" onclick="fillPlannedFromNeed()">Besleme alanını ihtiyaçla doldur</button>
+            <button class="btn-success" onclick="commitIssue()">Beslemeyi uygula ve stoktan düş</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Fazla Alınanı Depoya İade Et</h2>
+          <p class="sub">Üretim aksamasın diye fazla alınan hammaddeleri tekrar ana depoya döndür. İade edilen miktar stoklara geri eklenir.</p>
+          <div class="row">
+            <div class="field" style="grid-column: span 4;">
+              <label>Hammadde</label>
+              <select id="returnMaterial"></select>
+            </div>
+            <div class="field" style="grid-column: span 4;">
+              <label>İade miktarı</label>
+              <input id="returnQty" type="number" min="0" step="0.01" placeholder="Örn: 50" />
+            </div>
+            <div class="field" style="grid-column: span 4;">
+              <label>Açıklama</label>
+              <input id="returnNote" type="text" placeholder="Örn: Üretimden artan" />
+            </div>
+          </div>
+          <div class="actions" style="margin-top: 12px;">
+            <button class="btn-success" onclick="commitReturn()">İadeyi işle</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Manuel Stok Düzeltme</h2>
+          <p class="sub">Sayım farkı, fire düzeltmesi veya sistem başlangıcı için manuel artı/eksi stok hareketi gir.</p>
+          <div class="row">
+            <div class="field" style="grid-column: span 3;">
+              <label>Hammadde</label>
+              <select id="adjustMaterial"></select>
+            </div>
+            <div class="field" style="grid-column: span 3;">
+              <label>İşlem tipi</label>
+              <select id="adjustType">
+                <option value="increase">Artır</option>
+                <option value="decrease">Azalt</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column: span 3;">
+              <label>Miktar</label>
+              <input id="adjustQty" type="number" min="0" step="0.01" placeholder="Örn: 100" />
+            </div>
+            <div class="field" style="grid-column: span 3;">
+              <label>Açıklama</label>
+              <input id="adjustNote" type="text" placeholder="Örn: Sayım farkı" />
+            </div>
+          </div>
+          <div class="actions" style="margin-top: 12px;">
+            <button class="btn-primary" onclick="commitAdjustment()">Düzeltmeyi uygula</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <div>
+              <h2>İşlem Geçmişi</h2>
+              <p class="sub">Tüm besleme, iade ve manuel düzeltmeler tarihçede tutulur.</p>
+            </div>
+            <div class="actions">
+              <button class="btn-secondary" onclick="exportData()">JSON dışa aktar</button>
+              <button class="btn-secondary" onclick="document.getElementById('importFile').click()">JSON içe aktar</button>
+              <input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)" />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tarih</th>
+                  <th>Tip</th>
+                  <th>Hammadde</th>
+                  <th>Miktar</th>
+                  <th>Açıklama</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+          <div id="historyEmpty" class="history-empty" style="display:none; margin-top: 12px;">Henüz işlem yapılmadı.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'hammadde_besleme_stok_yonetimi_v1';
+
+    const defaultState = {
+      materials: {
+        oz_karton: { name: 'Öz Karton', stock: 8000, unit: 'adet', group: 'Karton' },
+        has_karton: { name: 'Has Karton', stock: 7000, unit: 'adet', group: 'Karton' },
+        seluloz: { name: 'Selüloz', stock: 9000, unit: 'adet', group: 'Genel' },
+        oz_opp: { name: 'Öz OPP', stock: 6000, unit: 'adet', group: 'OPP' },
+        has_opp: { name: 'Has OPP', stock: 6000, unit: 'adet', group: 'OPP' },
+        oz_etiket: { name: 'Öz Etiket', stock: 9000, unit: 'adet', group: 'Etiket' },
+        has_etiket: { name: 'Has Etiket', stock: 9000, unit: 'adet', group: 'Etiket' }
+      },
+      recipes: [
+        {
+          id: crypto.randomUUID(),
+          name: 'Öz Maya 500g',
+          usage: {
+            oz_karton: 1,
+            has_karton: 0,
+            seluloz: 1,
+            oz_opp: 1,
+            has_opp: 0,
+            oz_etiket: 1,
+            has_etiket: 0
+          }
+        },
+        {
+          id: crypto.randomUUID(),
+          name: 'Has Maya 500g',
+          usage: {
+            oz_karton: 0,
+            has_karton: 1,
+            seluloz: 1,
+            oz_opp: 0,
+            has_opp: 1,
+            oz_etiket: 0,
+            has_etiket: 1
+          }
+        }
+      ],
+      demands: [
+        { id: crypto.randomUUID(), recipeId: '', quantity: 0 }
+      ],
+      needDraft: {
+        oz_karton: { required: 0, planned: 0 },
+        has_karton: { required: 0, planned: 0 },
+        seluloz: { required: 0, planned: 0 },
+        oz_opp: { required: 0, planned: 0 },
+        has_opp: { required: 0, planned: 0 },
+        oz_etiket: { required: 0, planned: 0 },
+        has_etiket: { required: 0, planned: 0 }
+      },
+      history: [],
+      lastSavedAt: null
+    };
+
+    let state = loadState();
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return deepClone(defaultState);
+      try {
+        const parsed = JSON.parse(raw);
+        return {
+          ...deepClone(defaultState),
+          ...parsed,
+          materials: { ...deepClone(defaultState).materials, ...(parsed.materials || {}) },
+          needDraft: { ...deepClone(defaultState).needDraft, ...(parsed.needDraft || {}) }
+        };
+      } catch (error) {
+        alert('Kayıtlı veri okunamadı. Varsayılan yapı yüklendi.');
+        return deepClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      state.lastSavedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const text = `Son kayıt: ${formatDateTime(state.lastSavedAt)}`;
+      document.getElementById('saveText').textContent = text;
+      renderSummary();
+    }
+
+    function formatNumber(value) {
+      const num = Number(value || 0);
+      return num.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+    }
+
+    function formatInputValue(value) {
+      return Number(value || 0);
+    }
+
+    function formatDateTime(value) {
+      return new Date(value).toLocaleString('tr-TR');
+    }
+
+    function getTodayKey(dateIso) {
+      const d = new Date(dateIso);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function todaySummary() {
+      const today = getTodayKey(new Date().toISOString());
+      let issued = 0;
+      let returned = 0;
+      for (const item of state.history) {
+        if (getTodayKey(item.date) !== today) continue;
+        if (item.type === 'issue') issued += Number(item.quantity);
+        if (item.type === 'return') returned += Number(item.quantity);
+      }
+      return { issued, returned };
+    }
+
+    function renderAll() {
+      renderMaterials();
+      renderRecipes();
+      renderDemands();
+      renderNeedTable();
+      renderSelects();
+      renderHistory();
+      renderSummary();
+      updateOnlineStatus();
+      document.getElementById('saveText').textContent = state.lastSavedAt
+        ? `Son kayıt: ${formatDateTime(state.lastSavedAt)}`
+        : 'Henüz kayıt yok';
+    }
+
+    function renderSummary() {
+      const total = Object.values(state.materials).reduce((sum, item) => sum + Number(item.stock || 0), 0);
+      const daily = todaySummary();
+      document.getElementById('totalStock').textContent = formatNumber(total);
+      document.getElementById('todayIssued').textContent = formatNumber(daily.issued);
+      document.getElementById('todayReturned').textContent = formatNumber(daily.returned);
+    }
+
+    function renderMaterials() {
+      const grid = document.getElementById('materialsGrid');
+      grid.innerHTML = '';
+      Object.entries(state.materials).forEach(([key, material]) => {
+        const box = document.createElement('div');
+        box.className = 'material-box';
+        box.innerHTML = `
+          <div class="material-head">
+            <div class="material-name">${material.name}</div>
+            <div class="muted">Birim: ${material.unit}</div>
+          </div>
+          <div class="material-stock">${formatNumber(material.stock)}</div>
+          <div class="row" style="margin-top: 10px;">
+            <div class="field" style="grid-column: span 12;">
+              <label>${material.name} stok güncelle</label>
+              <input type="number" min="0" step="0.01" value="${formatInputValue(material.stock)}" onchange="updateMaterialStock('${key}', this.value)" />
+            </div>
+          </div>
+        `;
+        grid.appendChild(box);
+      });
+    }
+
+    function updateMaterialStock(key, value) {
+      state.materials[key].stock = Math.max(0, Number(value || 0));
+      saveState();
+      renderAll();
+    }
+
+    function renderRecipes() {
+      const container = document.getElementById('recipesContainer');
+      container.innerHTML = '';
+      state.recipes.forEach((recipe) => {
+        const row = document.createElement('div');
+        row.className = 'recipe-row';
+        row.innerHTML = `
+          <div class="row">
+            <div class="field" style="grid-column: span 3;">
+              <label>Ürün adı</label>
+              <input type="text" value="${escapeHtml(recipe.name)}" onchange="updateRecipe('${recipe.id}', 'name', this.value)" />
+            </div>
+            <div class="field" style="grid-column: span 1;">
+              <label>Öz Karton</label>
+              <input type="number" min="0" step="0.01" value="${formatInputValue(recipe.usage.oz_karton)}" onchange="updateRecipeUsage('${recipe.id}', 'oz_karton', this.value)" />
+            </div>
+            <div class="field" style="grid-column: span 1;">
+              <label>Has Karton</label>
+              <input type="number" min="0" step="0.01" value="${formatInputValue(recipe.usage.has_karton)}" onchange="updateRecipeUsage('${recipe.id}', 'has_karton', this.value)" />
+            </div>
+            <div class="field" style="grid-column: span 1;">
+              <label>Selüloz</label>
+              <input type="number" min="0" step="0.01" value="${formatInputValue(recipe.usage.seluloz)}" onchange="updateRecipeUsage('${recipe.id}', 'seluloz', this.value)" />
+            </div>
+            <div class="field" style="grid-column: span 1;">
+              <label>Öz OPP</label>
+              <input type="number" min="0" step="0.01" value="${formatInputValue(recipe.usage.oz_opp)}" onchange="updateRecipeUsage('${recipe.id}', 'oz_opp', this.value)" />
+            </div>
+            <div class="field" style="grid-column: span 1;">
+              <label>Has OPP</label>
+              <input type="number" min="0" step="0.01" value="${formatInputValue(recipe.usage.has_opp)}" onchange="updateRecipeUsage('${recipe.id}', 'has_opp', this.value)" />
+            </div>
+            <div class="field" style="grid-column: span 1;">
+              <label>Öz Etiket</label>
+              <input type="number" min="0" step="0.01" value="${formatInputValue(recipe.usage.oz_etiket)}" onchange="updateRecipeUsage('${recipe.id}', 'oz_etiket', this.value)" />
+            </div>
+            <div class="field" style="grid-column: span 1;">
+              <label>Has Etiket</label>
+              <input type="number" min="0" step="0.01" value="${formatInputValue(recipe.usage.has_etiket)}" onchange="updateRecipeUsage('${recipe.id}', 'has_etiket', this.value)" />
+            </div>
+            <div class="field" style="grid-column: span 2;">
+              <label>Sil</label>
+              <button class="btn-danger" onclick="deleteRecipe('${recipe.id}')">X</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function addRecipe() {
+      state.recipes.push({
+        id: crypto.randomUUID(),
+        name: `Yeni Ürün ${state.recipes.length + 1}`,
+        usage: {
+          oz_karton: 0,
+          has_karton: 0,
+          seluloz: 0,
+          oz_opp: 0,
+          has_opp: 0,
+          oz_etiket: 0,
+          has_etiket: 0
+        }
+      });
+      saveState();
+      renderAll();
+    }
+
+    function updateRecipe(id, field, value) {
+      const recipe = state.recipes.find(r => r.id === id);
+      if (!recipe) return;
+      recipe[field] = value;
+      saveState();
+      renderAll();
+    }
+
+    function updateRecipeUsage(id, key, value) {
+      const recipe = state.recipes.find(r => r.id === id);
+      if (!recipe) return;
+      recipe.usage[key] = Math.max(0, Number(value || 0));
+      saveState();
+      renderAll();
+    }
+
+    function deleteRecipe(id) {
+      if (state.recipes.length <= 1) {
+        alert('En az bir reçete kalmalı.');
+        return;
+      }
+      state.recipes = state.recipes.filter(r => r.id !== id);
+      state.demands = state.demands.map(d => d.recipeId === id ? { ...d, recipeId: '' } : d);
+      saveState();
+      renderAll();
+    }
+
+    function renderDemands() {
+      const container = document.getElementById('demandsContainer');
+      container.innerHTML = '';
+      state.demands.forEach(demand => {
+        const row = document.createElement('div');
+        row.className = 'demand-row';
+        row.innerHTML = `
+          <div class="row">
+            <div class="field" style="grid-column: span 6;">
+              <label>Ürün</label>
+              <select onchange="updateDemand('${demand.id}', 'recipeId', this.value)">
+                <option value="">Ürün seç</option>
+                ${state.recipes.map(r => `<option value="${r.id}" ${demand.recipeId === r.id ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field" style="grid-column: span 4;">
+              <label>Üretim adedi</label>
+              <input type="number" min="0" step="1" value="${formatInputValue(demand.quantity)}" onchange="updateDemand('${demand.id}', 'quantity', this.value)" />
+            </div>
+            <div class="field" style="grid-column: span 2;">
+              <label>Sil</label>
+              <button class="btn-danger" onclick="deleteDemand('${demand.id}')">X</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function addDemandRow() {
+      state.demands.push({ id: crypto.randomUUID(), recipeId: '', quantity: 0 });
+      saveState();
+      renderAll();
+    }
+
+    function updateDemand(id, field, value) {
+      const demand = state.demands.find(d => d.id === id);
+      if (!demand) return;
+      demand[field] = field === 'quantity' ? Math.max(0, Number(value || 0)) : value;
+      saveState();
+      renderAll();
+    }
+
+    function deleteDemand(id) {
+      if (state.demands.length <= 1) {
+        state.demands[0] = { id: crypto.randomUUID(), recipeId: '', quantity: 0 };
+      } else {
+        state.demands = state.demands.filter(d => d.id !== id);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function calculateDemand() {
+      const totals = {
+        oz_karton: 0,
+        has_karton: 0,
+        seluloz: 0,
+        oz_opp: 0,
+        has_opp: 0,
+        oz_etiket: 0,
+        has_etiket: 0
+      };
+
+      state.demands.forEach(demand => {
+        if (!demand.recipeId || !demand.quantity) return;
+        const recipe = state.recipes.find(r => r.id === demand.recipeId);
+        if (!recipe) return;
+        Object.keys(totals).forEach(key => {
+          totals[key] += Number(recipe.usage[key] || 0) * Number(demand.quantity || 0);
+        });
+      });
+
+      Object.keys(state.needDraft).forEach(key => {
+        state.needDraft[key].required = Number((totals[key] || 0).toFixed(2));
+        if (Number(state.needDraft[key].planned || 0) === 0) {
+          state.needDraft[key].planned = Number((totals[key] || 0).toFixed(2));
+        }
+      });
+
+      saveState();
+      renderNeedTable();
+      alert('Marka bazlı üretim ihtiyacı hesaplandı.');
+    }
+
+    function renderNeedTable() {
+      const tbody = document.getElementById('needTableBody');
+      tbody.innerHTML = '';
+      Object.entries(state.materials).forEach(([key, material]) => {
+        const draft = state.needDraft[key] || { required: 0, planned: 0 };
+        const enough = Number(material.stock) >= Number(draft.planned || 0);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${material.name}</strong></td>
+          <td>${formatNumber(draft.required)} ${material.unit}</td>
+          <td>
+            <input type="number" min="0" step="0.01" value="${formatInputValue(draft.planned)}" onchange="updatePlanned('${key}', this.value)" />
+          </td>
+          <td>${enough ? 'Yeterli' : '<span style="color: var(--danger); font-weight: 700;">Yetersiz</span>'} | Mevcut: ${formatNumber(material.stock)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updatePlanned(key, value) {
+      state.needDraft[key].planned = Math.max(0, Number(value || 0));
+      saveState();
+      renderNeedTable();
+    }
+
+    function fillPlannedFromNeed() {
+      Object.keys(state.needDraft).forEach(key => {
+        state.needDraft[key].planned = Number(state.needDraft[key].required || 0);
+      });
+      saveState();
+      renderNeedTable();
+    }
+
+    function commitIssue() {
+      const plannedEntries = Object.entries(state.needDraft).filter(([, val]) => Number(val.planned || 0) > 0);
+      if (!plannedEntries.length) {
+        alert('Beslenecek miktar yok. Önce ihtiyaç hesapla veya besleme miktarı gir.');
+        return;
+      }
+
+      const insufficient = plannedEntries.filter(([key, val]) => Number(state.materials[key].stock) < Number(val.planned));
+      if (insufficient.length) {
+        alert('Bazı hammaddelerde stok yetersiz. Önce stoğu güncelle veya besleme miktarını azalt.');
+        return;
+      }
+
+      plannedEntries.forEach(([key, val]) => {
+        const qty = Number(val.planned || 0);
+        state.materials[key].stock = Number((state.materials[key].stock - qty).toFixed(2));
+        state.history.unshift({
+          id: crypto.randomUUID(),
+          date: new Date().toISOString(),
+          type: 'issue',
+          materialKey: key,
+          materialName: state.materials[key].name,
+          quantity: qty,
+          note: `Üretime besleme | Teorik ihtiyaç: ${formatNumber(val.required)}`
+        });
+      });
+
+      saveState();
+      renderAll();
+      alert('Besleme işlendi, stoktan düşüldü.');
+    }
+
+    function commitReturn() {
+      const key = document.getElementById('returnMaterial').value;
+      const qty = Number(document.getElementById('returnQty').value || 0);
+      const note = document.getElementById('returnNote').value.trim() || 'Üretimden iade';
+      if (!key || qty <= 0) {
+        alert('Lütfen hammadde ve geçerli iade miktarı gir.');
+        return;
+      }
+      state.materials[key].stock = Number((state.materials[key].stock + qty).toFixed(2));
+      state.history.unshift({
+        id: crypto.randomUUID(),
+        date: new Date().toISOString(),
+        type: 'return',
+        materialKey: key,
+        materialName: state.materials[key].name,
+        quantity: qty,
+        note
+      });
+      document.getElementById('returnQty').value = '';
+      document.getElementById('returnNote').value = '';
+      saveState();
+      renderAll();
+      alert('İade işlendi, stoklara geri eklendi.');
+    }
+
+    function commitAdjustment() {
+      const key = document.getElementById('adjustMaterial').value;
+      const type = document.getElementById('adjustType').value;
+      const qty = Number(document.getElementById('adjustQty').value || 0);
+      const note = document.getElementById('adjustNote').value.trim() || 'Manuel stok düzeltme';
+      if (!key || qty <= 0) {
+        alert('Lütfen hammadde ve geçerli miktar gir.');
+        return;
+      }
+      if (type === 'decrease' && qty > Number(state.materials[key].stock)) {
+        alert('Azaltma miktarı mevcut stoktan fazla olamaz.');
+        return;
+      }
+      state.materials[key].stock = Number((type === 'increase'
+        ? state.materials[key].stock + qty
+        : state.materials[key].stock - qty).toFixed(2));
+      state.history.unshift({
+        id: crypto.randomUUID(),
+        date: new Date().toISOString(),
+        type: 'adjust',
+        materialKey: key,
+        materialName: state.materials[key].name,
+        quantity: qty,
+        note: `${type === 'increase' ? 'Stok artırma' : 'Stok azaltma'} | ${note}`
+      });
+      document.getElementById('adjustQty').value = '';
+      document.getElementById('adjustNote').value = '';
+      saveState();
+      renderAll();
+      alert('Manuel stok düzeltmesi işlendi.');
+    }
+
+    function renderSelects() {
+      const materialsOptions = Object.entries(state.materials)
+        .map(([key, item]) => `<option value="${key}">${item.name}</option>`)
+        .join('');
+      document.getElementById('returnMaterial').innerHTML = materialsOptions;
+      document.getElementById('adjustMaterial').innerHTML = materialsOptions;
+    }
+
+    function renderHistory() {
+      const body = document.getElementById('historyBody');
+      const empty = document.getElementById('historyEmpty');
+      body.innerHTML = '';
+      if (!state.history.length) {
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      state.history.forEach(item => {
+        const tr = document.createElement('tr');
+        const tagClass = item.type === 'issue' ? 'issue' : item.type === 'return' ? 'return' : 'adjust';
+        const tagText = item.type === 'issue' ? 'Besleme' : item.type === 'return' ? 'İade' : 'Düzeltme';
+        tr.innerHTML = `
+          <td>${formatDateTime(item.date)}</td>
+          <td><span class="tag ${tagClass}">${tagText}</span></td>
+          <td>${item.materialName}</td>
+          <td>${formatNumber(item.quantity)}</td>
+          <td>${escapeHtml(item.note || '')}</td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function resetToDefaults(confirmReset = true) {
+      if (confirmReset && !confirm('Varsayılan örnek veriler yüklensin mi?')) return;
+      state = deepClone(defaultState);
+      saveState();
+      renderAll();
+    }
+
+    function clearAllData() {
+      if (!confirm('Tüm kayıtlı veriler silinecek. Emin misin?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = deepClone(defaultState);
+      renderAll();
+      document.getElementById('saveText').textContent = 'Tüm veriler sıfırlandı';
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hammadde-stok-yedek-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          state = {
+            ...deepClone(defaultState),
+            ...parsed,
+            materials: { ...deepClone(defaultState).materials, ...(parsed.materials || {}) },
+            needDraft: { ...deepClone(defaultState).needDraft, ...(parsed.needDraft || {}) }
+          };
+          saveState();
+          renderAll();
+          alert('Yedek başarıyla içe aktarıldı.');
+        } catch (error) {
+          alert('JSON dosyası okunamadı.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function updateOnlineStatus() {
+      const online = navigator.onLine;
+      const dot = document.getElementById('onlineDot');
+      const text = document.getElementById('onlineText');
+      dot.className = `dot ${online ? 'online' : 'offline'}`;
+      text.textContent = online
+        ? 'Bağlantı var | Veriler yine de yerel kaydediliyor'
+        : 'İnternet yok | Ekran açık kaldıkça ve tarayıcı verisi silinmedikçe kayıtlar korunur';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+
+    renderAll();
+    saveState();
+  </script>
+</body>
+</html>
